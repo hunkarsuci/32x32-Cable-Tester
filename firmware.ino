@@ -1,5 +1,6 @@
 #include <Wire.h>
 #include <LiquidCrystal_I2C.h>
+#include "classification.h"
 
 // ---- LCD ----
 LiquidCrystal_I2C lcd1(0x27, 16, 2);
@@ -26,7 +27,7 @@ static inline void enableMuxBank(uint8_t b){ digitalWrite(EN_MUX1, (b==0)?LOW:HI
 static inline void disableMux(){ digitalWrite(EN_MUX1,HIGH); digitalWrite(EN_MUX2,HIGH); }
 static inline void enableDemuxBank(uint8_t b){ digitalWrite(EN_DEMUX1, (b==0)?LOW:HIGH); digitalWrite(EN_DEMUX2, (b==1)?LOW:HIGH); }
 static inline void disableDemux(){ digitalWrite(EN_DEMUX1,HIGH); digitalWrite(EN_DEMUX2,HIGH); }
-static inline int oneBased(int bank, int ch){ return bank*16 + ch + 1; } // 1..32
+
 
 void lcdShow(int src1b, int hits, int hit1b){
   lcd->clear();
@@ -106,12 +107,14 @@ void loop(){
     int src1b = oneBased(sBank, sCh);
     Serial.print(src1b); Serial.print('\t');
 
-    if(hits==0){
+    const int destination = hits == 1 ? oneBased(hitBank, hitCh) : -1;
+    const LinkState status = classifyLink(src1b, hits, destination);
+    if(status == LinkState::Open){
       Serial.println(F("OPEN\tno continuity"));
       lcdShow(src1b, 0, -1);
-    } else if(hits==1){
-      int hit1b = oneBased(hitBank, hitCh);
-      if(hit1b==src1b){
+    } else if(status == LinkState::Correct || status == LinkState::Cross){
+      int hit1b = destination;
+      if(status == LinkState::Correct){
         Serial.println(F("OK\tcorrect mapping"));
       } else {
         Serial.print(F("CROSS\tto ")); Serial.println(hit1b);

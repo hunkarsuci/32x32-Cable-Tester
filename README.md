@@ -41,3 +41,18 @@ A `platformio.ini` is present, but the repository does not use PlatformIO's stan
 Record the board, LCD library version/address, supply voltage, fixture wiring, and a Serial log for at least these cases: 1→1 and 32→32 continuity, an open source, a single crossed connection, and one source connected to two sinks. Compare each displayed class with the fixture's known wiring. Repeat scans to investigate contact bounce or intermittent behavior. No such measurements are committed here, so hardware reliability and detection coverage remain unverified.
 
 The firmware energizes one source bank/channel at a time and scans both sink banks, disabling the sink bank between passes. It is a prototype for controlled low-voltage continuity tests, not a certified cable tester. See [LICENSE](LICENSE).
+
+## PlatformIO build
+
+Install PlatformIO and run `pio run` from the repository root. CI is configured to compile the Uno target.
+
+## Hardware verification worksheet
+
+Record board and supply details before testing. The measured column must be filled using real hardware.
+
+| Test | Expected | Measured |
+| --- | --- | --- |
+| Correct links 1, 16, 17, 32 | OK | |
+| Disconnected link | OPEN | |
+| Mismatched destination | CROSS | |
+| Multiple destinations | SHORT | |
